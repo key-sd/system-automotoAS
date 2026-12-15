@@ -1,0 +1,83 @@
+/* Estilos para comprobante y ticket de entrega */
+
+body {
+    background-color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1e293b;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.ticket-card {
+    max-width: 760px;
+    margin: 25px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-top: 5px solid #B10218;
+}
+
+.header-brand {
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.table-items th {
+    background-color: #0d0d0d !important;
+    color: #fff !important;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    padding: 0.65rem 0.75rem;
+}
+
+.table-items td {
+    padding: 0.65rem 0.75rem;
+    vertical-align: middle;
+}
+
+@media (max-width: 575.98px) {
+    .ticket-card {
+        margin: 12px auto;
+        padding: 18px 16px;
+    }
+    .header-brand {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .header-brand .text-end {
+        text-align: left !important;
+    }
+}
+
+.signature-line {
+    border-top: 1px solid #94a3b8;
+    width: 80%;
+    margin: 0 auto;
+    padding-top: 8px;
+}
+
+.ticket-badge-title {
+    background-color: #B10218 !important;
+}
+
+.ticket-total-text {
+    color: #B10218 !important;
+}
+
+@media print {
+    body {
+        background: #fff;
+    }
+    .ticket-card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        max-width: 100%;
+    }
+    .no-print {
+        display: none !important;
+    }
+}

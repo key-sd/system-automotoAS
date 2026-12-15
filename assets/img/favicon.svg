@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C90F27"/>
+      <stop offset="55%" stop-color="#B10218"/>
+      <stop offset="100%" stop-color="#6D0B1A"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#brandGrad)"/>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="none" stroke="#0D0D0D" stroke-width="2" stroke-opacity="0.35"/>
+  <!-- Ruedas sólidas con aro grueso para verse nítidas en 16x16 -->
+  <circle cx="17.5" cy="43" r="9" fill="none" stroke="#FFFFFF" stroke-width="4.2"/>
+  <circle cx="47.5" cy="43" r="9" fill="none" stroke="#FFFFFF" stroke-width="4.2"/>
+  <!-- Cuerpo principal y manubrio -->
+  <path d="M17.5 43 L31 43 L40 27 L47.5 43" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 29 L29 29 L35 23 L46 23" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 18 L43 18 L40 27" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
