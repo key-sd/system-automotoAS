@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// Buscador en tablas en tiempo real
+// Buscador en tablas
 function setupTableSearch(inputId, tableId) {
     const searchInput = document.getElementById(inputId);
     const table = document.getElementById(tableId);

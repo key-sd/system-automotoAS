@@ -1,48 +1,68 @@
 <?php
-/**
- * Conexión directa a la Base de Datos con PDO
- * AutoMoto AS - El Salvador
- */
+// Conexión PDO con detección automática de entorno (Local XAMPP vs InfinityFree)
+require_once __DIR__ . '/app.php';
 
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'automoto_db');
+if (IS_LOCAL) {
+    // Entorno local (XAMPP)
+    define('DB_HOST', 'localhost');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');
+    define('DB_NAME', 'db_automoto');
+} else {
+    // Entorno web (InfinityFree) -> reemplaza estos 4 datos con los de tu panel de InfinityFree
+    define('DB_HOST', 'sql204.infinityfree.com');
+    define('DB_USER', 'if0_43705452');
+    define('DB_PASS', 'keysd794');
+    define('DB_NAME', 'if0_43705452_db_automoto');
+}
 
 function getDBConnection() {
     static $pdo = null;
 
     if ($pdo === null) {
-        try {
-            // Conexión directa a la base de datos de phpMyAdmin
-            $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS, [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci"
-            ]);
-        } catch (PDOException $e) {
-            // Si la base de datos 'automoto_db' aún no existe en phpMyAdmin, la crea automáticamente sin redirigir
-            try {
-                $rootPdo = new PDO("mysql:host=" . DB_HOST . ";charset=utf8mb4", DB_USER, DB_PASS);
-                $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-                
-                $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS, [
-                    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-                ]);
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci"
+        ];
 
-                $sqlFile = __DIR__ . '/../database/schema.sql';
-                if (file_exists($sqlFile)) {
-                    $pdo->exec(file_get_contents($sqlFile));
+        try {
+            $pdo = new PDO(
+                "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+                DB_USER,
+                DB_PASS,
+                $options
+            );
+        } catch (PDOException $e) {
+            // Solo en local (XAMPP) intenta crear la BD automáticamente si aún no existe
+            if (IS_LOCAL) {
+                try {
+                    $rootPdo = new PDO("mysql:host=" . DB_HOST . ";charset=utf8mb4", DB_USER, DB_PASS);
+                    $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+
+                    $pdo = new PDO(
+                        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+                        DB_USER,
+                        DB_PASS,
+                        $options
+                    );
+
+                    $sqlFile = __DIR__ . '/../database/schema.sql';
+                    if (file_exists($sqlFile)) {
+                        $pdo->exec(file_get_contents($sqlFile));
+                    }
+                    return $pdo;
+                } catch (PDOException $e2) {
+                    $e = $e2;
                 }
-            } catch (PDOException $e2) {
-                die("<div style='font-family:sans-serif;padding:25px;background:#111;color:#fff;border-left:4px solid #b10218;'>
-                    <h3 style='color:#c90f27;margin-top:0;'>Error de conexión con MySQL</h3>
-                    <p>No se pudo conectar a MySQL. Asegúrate de tener iniciado <strong>MySQL en XAMPP</strong>.</p>
-                    <small style='color:#888;'>Detalle: " . htmlspecialchars($e2->getMessage()) . "</small>
-                </div>");
             }
+
+            http_response_code(500);
+            $msg = IS_LOCAL
+                ? "No se pudo conectar a MySQL local. Verifica que MySQL esté iniciado en XAMPP. Detalle: " . $e->getMessage()
+                : "No se pudo conectar a la base de datos en el servidor. Verifica las credenciales de InfinityFree en config/database.php.";
+            die(htmlspecialchars($msg, ENT_QUOTES, 'UTF-8'));
         }
     }
 
